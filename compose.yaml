@@ -1,0 +1,88 @@
+name: p18-memory-governance
+services:
+  db:
+    image: p18-memory-governance-and-deletion-db:local
+    build:
+      context: ./deploy
+      dockerfile: Dockerfile.db
+    environment:
+      POSTGRES_DB: p18
+      POSTGRES_USER: p18
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U p18 -d p18"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+asyncpg://p18:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/p18
+      AUTH_KEYS: '{"${P18_API_KEY:?Set P18_API_KEY in .env}":{"tenant_id":"learning-lab","caller_id":"local-engineer","role":"engineer"},"${P18_GOVERNANCE_KEY:?Set P18_GOVERNANCE_KEY in .env}":{"tenant_id":"learning-lab","caller_id":"local-officer","role":"governance"}}'
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-fixture}
+      AZURE_OPENAI_ENDPOINT: ${AZURE_OPENAI_ENDPOINT:-}
+      AZURE_OPENAI_EMBEDDING_DEPLOYMENT: ${AZURE_OPENAI_EMBEDDING_DEPLOYMENT:-}
+      AZURE_OPENAI_API_VERSION: ${AZURE_OPENAI_API_VERSION:-2024-10-21}
+      AZURE_OPENAI_API_KEY: ${AZURE_OPENAI_API_KEY:-}
+      ALLOW_FAULT_INJECTION: ${ALLOW_FAULT_INJECTION:-true}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://tracing:4318
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  ui:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:5218:8080"
+    environment:
+      BACKEND_UPSTREAM: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+  tracing:
+    image: jaegertracing/all-in-one:1.64.0
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "127.0.0.1:16718:16686"
+    restart: unless-stopped
+  ui-tests:
+    build:
+      context: ./frontend
+      target: test
+    profiles: [test]
+  tests:
+    build:
+      context: ./backend
+      target: test
+    profiles: [test]
+    environment:
+      TEST_DATABASE_URL: postgresql+asyncpg://p18:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@test-db:5432/p18_test
+    depends_on:
+      test-db:
+        condition: service_healthy
+  test-db:
+    image: pgvector/pgvector:pg16
+    profiles: [test]
+    environment:
+      POSTGRES_DB: p18_test
+      POSTGRES_USER: p18
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U p18 -d p18_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+volumes:
+  postgres-data:
