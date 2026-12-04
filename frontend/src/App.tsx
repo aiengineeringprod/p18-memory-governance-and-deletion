@@ -9,9 +9,10 @@ import GovernancePage from "./GovernancePage";
 import Knowledge from "./Knowledge";
 import LedgerPage from "./LedgerPage";
 import Quiz from "./Quiz";
+import BookLink from "./BookLink";
 import type { ApiOperation, Session, TaxonomyEntry } from "./types";
 
-const knowledgePages = ["About this Project", "Code Explained", "Tools & Frameworks", "Term Glossary", "API Explorer"];
+const knowledgePages = ["About this Project", "From the Book", "Code Explained", "Tools & Frameworks", "Term Glossary", "API Explorer"];
 const workspacePages = ["Memory Ledger", "Retention & Holds", "Erasure Flow"];
 
 export default function App() {
@@ -137,8 +138,9 @@ export default function App() {
           </div>
         </section>}
 
-        {knowledgePages.filter((label) => label !== "API Explorer").includes(page) &&
+        {knowledgePages.filter((label) => label !== "API Explorer" && label !== "From the Book").includes(page) &&
           <Knowledge page={page} module={module} setModule={setModule} source={source} />}
+        {page === "From the Book" && <BookLink />}
         {page === "Check My Understanding" && <Quiz />}
         <footer><span>P18 / Memory Governance and Deletion</span><span>Learning project. Fixture embeddings by default. No production certification.</span></footer>
       </main>
