@@ -1,5 +1,31 @@
 # Verification: P18 acceptance criteria mapped to tests
 
+## Current fixture container release (2026-12-06)
+
+[Source-matched report](../../../quality/ci-checks/p18-browser-release/results.json):
+**52 backend / 18 frontend / 1 browser test passed, zero skipped**.
+Compose configuration, runtime/test image builds, readiness, OpenAPI/Swagger,
+browser scenarios and cleanup passed. Six fresh README-linked screenshots
+are persisted in `docs/screenshots/`.
+
+The browser exercises consented writes, verified four-store erasure, an unavailable
+cache producing `DELETION_INCOMPLETE`, audit-chain validation and seven-answer quiz
+grading. These are local fixture-store checks, not proof of deletion from external
+cloud services. CI exports a learning-lab governance credential. A component
+regression covers the repaired Knowledge Base icon mapping.
+
+Repeat from this project:
+
+```bash
+python3 .github/scripts/compose_ci.py --project-id p18 --browser
+```
+
+This was an isolated working-tree fixture run, not hosted Actions, a clean-checkout
+release, live Azure verification or independent acceptance. Existing databases
+were untouched; the temporary stack and volumes were removed.
+
+## Historical native verification
+
 Run date: 2026-12-03. Environment: macOS (Darwin 27.2), native PostgreSQL 18 with pgvector on
 127.0.0.1:55442 (test database `p18_test`, dev database `p18`), Python 3.14 venv, Node 26.
 

@@ -60,6 +60,12 @@ test("writes memory, runs a deletion with a receipt, and documents the running a
   await page.screenshot({ path: join(screenshots, "knowledge-base.png"), fullPage: true });
 
   await page.getByRole("button", { name: "Check My Understanding", exact: true }).click();
+  await expect(page.locator("article.question")).toHaveCount(7);
+  for (let index = 0; index < 7; index += 1) {
+    await page.locator("article.question").nth(index).getByRole("button").first().click();
+  }
+  await page.getByRole("button", { name: "Check all 7 answers" }).click();
+  await expect(page.getByRole("status")).toContainText("/ 7 correct");
   await page.screenshot({ path: join(screenshots, "understanding.png"), fullPage: true });
 
   await page.getByRole("button", { name: "API Explorer", exact: true }).click();

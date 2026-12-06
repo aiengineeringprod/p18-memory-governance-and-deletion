@@ -12,7 +12,14 @@ import Quiz from "./Quiz";
 import BookLink from "./BookLink";
 import type { ApiOperation, Session, TaxonomyEntry } from "./types";
 
-const knowledgePages = ["About this Project", "From the Book", "Code Explained", "Tools & Frameworks", "Term Glossary", "API Explorer"];
+const knowledgePages: { label: string; icon: LucideIcon }[] = [
+  { label: "About this Project", icon: Info },
+  { label: "From the Book", icon: BookOpen },
+  { label: "Code Explained", icon: Code2 },
+  { label: "Tools & Frameworks", icon: Layers },
+  { label: "Term Glossary", icon: BookOpen },
+  { label: "API Explorer", icon: Braces },
+];
 const workspacePages = ["Memory Ledger", "Retention & Holds", "Erasure Flow"];
 
 export default function App() {
@@ -83,7 +90,6 @@ export default function App() {
     <Icon size={17} /><span>{label}</span>{page === label && <span className="nav-indicator" />}</button>;
 
   const workspaceIcons: LucideIcon[] = [Database, Scale, Trash2];
-  const knowledgeIcons: LucideIcon[] = [Info, Code2, Layers, BookOpen, Braces];
 
   return <div className="app-shell">
     <aside className="sidebar">
@@ -93,7 +99,7 @@ export default function App() {
         <span className="nav-label">WORKSPACE</span>
         {workspacePages.map((label, index) => nav(label, workspaceIcons[index]))}
         <span className="nav-label knowledge-label"><BookOpen size={13} /> KNOWLEDGE BASE</span>
-        {knowledgePages.map((label, index) => nav(label, knowledgeIcons[index], true))}
+        {knowledgePages.map(({ label, icon }) => nav(label, icon, true))}
       </nav>
       <div className="sidebar-bottom">
         {nav("Check My Understanding", CircleHelp)}
@@ -138,7 +144,7 @@ export default function App() {
           </div>
         </section>}
 
-        {knowledgePages.filter((label) => label !== "API Explorer" && label !== "From the Book").includes(page) &&
+        {knowledgePages.some(({ label }) => label === page && label !== "API Explorer" && label !== "From the Book") &&
           <Knowledge page={page} module={module} setModule={setModule} source={source} />}
         {page === "From the Book" && <BookLink />}
         {page === "Check My Understanding" && <Quiz />}

@@ -13,8 +13,8 @@ Open **http://127.0.0.1:5218**, connect with `P18_GOVERNANCE_KEY` (or `P18_API_K
 actions), and use the left menu. Swagger is at `/docs` through the UI, and the raw spec at `/openapi.json`.
 Traces (when enabled) go to Jaeger at http://127.0.0.1:16718.
 
-> **Status:** Compose was **not run** in the verification session because the Docker engine did not
-> respond. The services and checks above are the intended path. The native run below was verified.
+> The original build ran natively while Docker was unavailable. Current fixture Compose/browser
+> evidence is recorded in [verification](docs/verification.md).
 
 ### Screenshots
 
@@ -118,7 +118,7 @@ The database tests truncate the tables in `p18_test`. Never point `TEST_DATABASE
 
 ## Known limitations and deferred controls
 
-- Compose was not run in the verification session; live Azure was not verified (fixture embeddings are the default).
+- Current fixture container evidence is recorded separately; live Azure remains unverified.
 - The hash chain is tamper-evident inside the database. A superuser can rewrite the whole chain. External head-hash anchoring is deferred.
 - Subject references are pseudonymous, not anonymous. Whoever knows a subject ID can recompute the reference.
 - The recall cache is a database table, not an external cache. Real cache products need their own adapter.
@@ -135,12 +135,12 @@ The [Compose CI workflow](.github/workflows/compose-ci.yml) runs on pull request
 pushes to `main`/`master`, and manual dispatch. It builds images, executes backend
 and frontend tests, starts a fresh fixture stack, and checks readiness, OpenAPI
 and Swagger through the UI proxy.
-Browser scenarios are not part of this project's baseline CI gate.
+This project also runs Playwright scenarios; install frontend dependencies and Chromium before running locally.
 
 Run the same checks from this project directory:
 
 ```bash
-python3 .github/scripts/compose_ci.py --project-id p18
+python3 .github/scripts/compose_ci.py --project-id p18 --browser
 ```
 
 CI generates temporary credentials from `.env.example`; it does not read or
